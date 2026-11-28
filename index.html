@@ -66,6 +66,47 @@
       }
     }
 
+    .faixa-palavras-wrap {
+      width: 100%;
+      max-width: 24rem;
+      overflow: hidden;
+      border-radius: 9999px;
+      padding: 0.25rem 0.65rem;
+      background: rgba(14, 10, 7, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .faixa-palavras-pista {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      animation: girarDirecaoUnica 9s linear infinite;
+      will-change: transform;
+    }
+    .faixa-palavras-bloco {
+      display: inline-block;
+      padding-right: 1.25rem;
+    }
+    .faixa-palavras-pista.cor-amarelo {
+      color: #facc15;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
+    }
+    .faixa-palavras-pista.cor-verde {
+      color: #4ade80;
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
+    }
+    @keyframes girarDirecaoUnica {
+      0% {
+        transform: translateX(0%);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
     .vitrine-bign {
       background:
         radial-gradient(circle at 82% 38%, rgba(250, 204, 21, 0.24), transparent 45%),
@@ -180,6 +221,12 @@
           <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-black/30 text-amber-200 border border-amber-300/30">
             Crocantes na hora • Delivery
           </span>
+          <div id="faixaPalavrasBox" class="faixa-palavras-wrap mt-0.5">
+            <div id="faixaPalavrasTexto" class="faixa-palavras-pista cor-amarelo">
+              <span class="faixa-palavras-bloco">BIG N • BIG JOVEM • BIG FOME • BIG GG</span>
+              <span class="faixa-palavras-bloco" aria-hidden="true">BIG N • BIG JOVEM • BIG FOME • BIG GG</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -346,12 +393,42 @@
           </div>
         </div>
 
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-amber-300/90 mb-1">CEP</label>
+            <div class="flex gap-1.5">
+              <input
+                id="cliCep"
+                type="text"
+                maxlength="9"
+                oninput="aoDigitarCepCliente()"
+                onblur="calcularFretePorCepCliente()"
+                placeholder="00000-000"
+                class="campo-preto w-full rounded-xl px-3 py-2 text-sm"
+              />
+              <button
+                type="button"
+                onclick="calcularFretePorCepCliente()"
+                class="bg-[#1f1916] hover:bg-[#2a221e] text-amber-300 border border-orange-500/30 px-2.5 py-2 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer"
+                title="Calcular distância em KM"
+              >
+                KM
+              </button>
+            </div>
+          </div>
+          <div class="sm:col-span-2 flex items-end">
+            <p id="statusCalculoFrete" class="text-[11px] text-amber-200/80 bg-[#1b1512] border border-orange-500/20 rounded-xl px-3 py-2 w-full">
+              Digite o CEP para preencher a rua e calcular os KM até seu endereço.
+            </p>
+          </div>
+        </div>
+
         <div class="grid grid-cols-3 gap-2.5">
-          <input id="cliEndereco" type="text" required placeholder="Rua / Avenida" class="campo-preto col-span-2 rounded-xl px-3 py-2 text-sm" />
+          <input id="cliEndereco" type="text" required onblur="recalcularSeEnderecoAlterado()" placeholder="Rua / Avenida" class="campo-preto col-span-2 rounded-xl px-3 py-2 text-sm" />
           <input id="cliNumero" type="text" required placeholder="Número" class="campo-preto rounded-xl px-3 py-2 text-sm" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <input id="cliBairro" type="text" required placeholder="Bairro" class="campo-preto rounded-xl px-3 py-2 text-sm" />
+          <input id="cliBairro" type="text" required onblur="recalcularSeEnderecoAlterado()" placeholder="Bairro" class="campo-preto rounded-xl px-3 py-2 text-sm" />
           <input id="cliReferencia" type="text" placeholder="Ponto de referência" class="campo-preto rounded-xl px-3 py-2 text-sm" />
         </div>
 
@@ -418,10 +495,10 @@
         </div>
 
         <div class="bg-[#0b0908] rounded-2xl p-3 space-y-1 text-sm border border-orange-500/20">
-          <div class="flex justify-between text-amber-100/70"><span>Subtotal</span><span id="resSubtotal">R$ 0,00</span></div>
-          <div class="flex justify-between text-amber-300 font-semibold"><span>Taxa de entrega</span><span id="resTaxa">A combinar</span></div>
+          <div class="flex justify-between text-amber-100/70"><span>Subtotal dos itens</span><span id="resSubtotal">R$ 0,00</span></div>
+          <div class="flex justify-between text-amber-300 font-semibold"><span id="resTaxaLabel">Taxa de entrega</span><span id="resTaxa">A combinar</span></div>
           <div class="flex justify-between font-extrabold text-base text-white pt-1 border-t border-orange-500/20">
-            <span>Total dos itens</span><span id="resTotal">R$ 0,00</span>
+            <span>Total geral</span><span id="resTotal">R$ 0,00</span>
           </div>
         </div>
 
@@ -526,6 +603,44 @@
             <p class="text-amber-100/85">2. Seu <strong>Firebase Realtime Database</strong> sincroniza em tempo real na nuvem, e você também pode usar <strong>Baixar HTML atualizado</strong> para salvar tudo dentro do arquivo.</p>
           </div>
 
+          <div class="bg-[#1b1512] border border-amber-300/30 rounded-2xl p-3 space-y-2.5">
+            <p class="font-bold text-amber-300 uppercase tracking-wider">Faixa contínua no topo (direção única sem espaço)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-amber-200/75 mb-1">Ativar ou desativar faixa</label>
+                <select id="cfgFaixaAtiva" class="campo-preto w-full rounded-xl px-3 py-2">
+                  <option value="true">Ativada (aparece no topo)</option>
+                  <option value="false">Desativada (oculta)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-amber-200/75 mb-1">Cor da faixa (Amarelo ou Verde)</label>
+                <select id="cfgFaixaCor" class="campo-preto w-full rounded-xl px-3 py-2">
+                  <option value="amarelo">Amarelo (igual Oferta do Dia)</option>
+                  <option value="verde">Verde (destaque chamar atenção)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-amber-200/75 mb-1">Nomes / palavras com emojis (repete em seguida sem espaço)</label>
+              <input id="cfgFaixaTexto" type="text" placeholder="Ex: 🥔 BIG N • 🔥 BIG JOVEM • 🧀 BIG FOME • 😋 BIG GG" class="campo-preto w-full rounded-xl px-3 py-2" />
+            </div>
+          </div>
+
+          <div class="bg-[#1b1512] border border-amber-300/30 rounded-2xl p-3 space-y-2.5">
+            <p class="font-bold text-amber-300 uppercase tracking-wider">CEP da empresa (ponto de partida)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-amber-200/75 mb-1">CEP da empresa</label>
+                <input id="cfgCepEmpresa" type="text" maxlength="9" placeholder="56316-000" class="campo-preto w-full rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-amber-200/75 mb-1">Tabela de KM ativa</label>
+                <input type="text" value="0–1 km = R$ 6 • até 27 km = R$ 43 • +27 km = +R$ 2/km" readonly class="campo-preto w-full rounded-xl px-3 py-2 opacity-75 cursor-not-allowed" />
+              </div>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="block text-amber-200/75 mb-1">Nome da loja</label>
@@ -558,7 +673,7 @@
             </div>
             <div>
               <label class="block text-amber-200/75 mb-1">Taxa de entrega</label>
-              <input id="cfgTaxa" type="text" value="A combinar" readonly class="campo-preto w-full rounded-xl px-3 py-2 opacity-75 cursor-not-allowed" />
+              <input id="cfgTaxa" type="text" value="Tabela por KM configurada" readonly class="campo-preto w-full rounded-xl px-3 py-2 opacity-75 cursor-not-allowed" />
             </div>
             <div>
               <label class="block text-amber-200/75 mb-1">Preço da Oferta do Dia (R$ — deixe vazio p/ ocultar)</label>
@@ -659,6 +774,7 @@
     const CONTADOR_PEDIDOS_KEY = "batataria_dois_irmaos_contador_pedidos";
     const NUMERO_WHATSAPP_PADRAO = "5587991927187";
     const FIREBASE_DB_URL_PADRAO = firebaseConfig.databaseURL || "https://batataria-dois-irmaos-default-rtdb.firebaseio.com";
+    const FATOR_ROTA_URBANA = 1.25;
 
     function escaparHtml(texto) {
       return String(texto ?? "")
@@ -677,6 +793,16 @@
         .replace(",", ".");
       if (limpo === "") return NaN;
       return Number(limpo);
+    }
+
+    function apenasDigitos(valor) {
+      return String(valor ?? "").replace(/\D/g, "");
+    }
+
+    function formatarCep(valor) {
+      const d = apenasDigitos(valor).slice(0, 8);
+      if (d.length <= 5) return d;
+      return `${d.slice(0, 5)}-${d.slice(5)}`;
     }
 
     function criarPalitoBatataFritaSvgDataUri() {
@@ -795,11 +921,15 @@
         whatsapp: NUMERO_WHATSAPP_PADRAO,
         chavePix: "87991927187",
         taxaEntrega: "A combinar",
+        cepEmpresa: "56316-000",
         corPrimaria: "#f97316",
         senhaAdmin: "071420",
         bannerTitulo: "Batata Big N",
         bannerDescricao: "Calabresa, cheddar cremoso, queijo ralado e batata crocante no pote caprichado.",
         seloBigN: "MAIS PEDIDA • BIG N",
+        faixaAtiva: true,
+        faixaCor: "amarelo",
+        faixaTexto: "BIG N • BIG JOVEM • BIG FOME • BIG GG",
         precoBigN: 59.99,
         fotoBigN: FOTO_BIG_N_PADRAO,
         firebaseUrl: FIREBASE_DB_URL_PADRAO
@@ -938,11 +1068,14 @@
         ? normalizarListaProdutos(parsed.produtos)
         : base.produtos;
 
+      const cfgMesclada = { ...base.config, ...(parsed.config || {}) };
+      cfgMesclada.cepEmpresa = formatarCep(cfgMesclada.cepEmpresa || base.config.cepEmpresa);
+
       return {
         ...base,
         ...parsed,
         produtos: produtosNormalizados,
-        config: { ...base.config, ...(parsed.config || {}), taxaEntrega: "A combinar" }
+        config: cfgMesclada
       };
     }
 
@@ -967,9 +1100,7 @@
       const proximo = atual + 1;
       try {
         localStorage.setItem(CONTADOR_PEDIDOS_KEY, String(proximo));
-      } catch {
-        // Ignora erro de cota
-      }
+      } catch {}
       return String(proximo).padStart(3, "0");
     }
 
@@ -983,7 +1114,260 @@
     let produtoEditandoId = null;
     let fotoEdicaoProdutoTemp = "";
     let ultimoTimestampRecebido = 0;
+    let freteCalculadoAtual = null;
+    const cacheGeo = {};
 
+    // ==================== CÁLCULO DE CEP E TABELA POR KM ====================
+    function calcularDistanciaRotaKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = (g) => (g * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const kmEstimado = R * c * FATOR_ROTA_URBANA;
+      return Math.round(kmEstimado * 10) / 10;
+    }
+
+    // Tabela exata enviada por Vitor:
+    // 0 a 1,0 km = R$ 6,00 ... 9,1 a 9,9 km = R$ 15,00; 10 km = R$ 16,00; 11 km = R$ 17,00
+    // 15 km = R$ 25,00; 16 km = R$ 26,50 ... 27 km = R$ 43,00 (+R$ 1,50/km entre 15 e 27 km)
+    // Acima de 27 km: R$ 43,00 + R$ 2,00 por km
+    function calcularValorFretePorKm(kmBruto) {
+      const km = Math.max(0, Number(kmBruto) || 0);
+
+      if (km <= 1.0) return 6.00;
+      if (km <= 2.0) return 7.00;
+      if (km <= 3.0) return 8.00;
+      if (km <= 4.0) return 9.00;
+      if (km <= 5.0) return 10.00;
+      if (km <= 6.0) return 11.00;
+      if (km <= 7.0) return 12.00;
+      if (km <= 8.0) return 13.00;
+      if (km <= 9.0) return 14.00;
+      if (km < 10.0) return 15.00;
+
+      if (km <= 15.0) {
+        const kmInteiro = Math.ceil(km);
+        if (kmInteiro <= 11) return Number((6.00 + kmInteiro).toFixed(2));
+        return Number((25.00 - (15 - kmInteiro) * 2.00).toFixed(2));
+      }
+
+      if (km <= 27.0) {
+        const kmInteiro = Math.ceil(km);
+        const passosAcima15 = kmInteiro - 15;
+        return Number((25.00 + passosAcima15 * 1.50).toFixed(2));
+      }
+
+      const kmAcima27 = Math.ceil(km - 27.0);
+      return Number((43.00 + kmAcima27 * 2.00).toFixed(2));
+    }
+
+    async function buscarViaCep(cepLimpo) {
+      const resp = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
+      if (!resp.ok) return null;
+      const json = await resp.json();
+      if (json.erro) return null;
+      return json;
+    }
+
+    async function geocodificarBusca(textoBusca) {
+      const chave = textoBusca.trim().toLowerCase();
+      if (!chave) return null;
+      if (cacheGeo[chave]) return cacheGeo[chave];
+
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=${encodeURIComponent(textoBusca)}`;
+      const resp = await fetch(url, { headers: { Accept: "application/json" } });
+      if (!resp.ok) return null;
+      const dados = await resp.json();
+      if (!Array.isArray(dados) || !dados.length) return null;
+
+      const coords = {
+        lat: parseFloat(dados[0].lat),
+        lon: parseFloat(dados[0].lon)
+      };
+      cacheGeo[chave] = coords;
+      return coords;
+    }
+
+    async function resolverCoordenadas(cepFormatado, rua = "", bairro = "", cidade = "Petrolina") {
+      const cepLimpo = apenasDigitos(cepFormatado);
+      let dadosCep = null;
+      if (cepLimpo.length === 8) {
+        try {
+          dadosCep = await buscarViaCep(cepLimpo);
+        } catch {
+          dadosCep = null;
+        }
+      }
+
+      const logradouro = rua.trim() || dadosCep?.logradouro || "";
+      const b = bairro.trim() || dadosCep?.bairro || "";
+      const loc = dadosCep?.localidade || cidade || "Petrolina";
+      const uf = dadosCep?.uf || (String(loc).toLowerCase().includes("juazeiro") ? "BA" : "PE");
+
+      const consultas = [
+        logradouro && b ? `${logradouro}, ${b}, ${loc}, ${uf}, Brasil` : "",
+        logradouro ? `${logradouro}, ${loc}, ${uf}, Brasil` : "",
+        b ? `${b}, ${loc}, ${uf}, Brasil` : "",
+        cepLimpo.length === 8 ? `${cepFormatado}, ${loc}, ${uf}, Brasil` : "",
+        `${loc}, ${uf}, Brasil`
+      ].filter(Boolean);
+
+      for (const q of consultas) {
+        const coords = await geocodificarBusca(q);
+        if (coords && Number.isFinite(coords.lat) && Number.isFinite(coords.lon)) {
+          return { ...coords, dadosCep };
+        }
+      }
+      return null;
+    }
+
+    function aoDigitarCepCliente() {
+      const input = document.getElementById("cliCep");
+      input.value = formatarCep(input.value);
+      const digitos = apenasDigitos(input.value);
+      if (digitos.length === 8) {
+        calcularFretePorCepCliente();
+      } else {
+        freteCalculadoAtual = null;
+        atualizarResumoCheckout();
+      }
+    }
+
+    async function calcularFretePorCepCliente() {
+      const inputCep = document.getElementById("cliCep");
+      const statusEl = document.getElementById("statusCalculoFrete");
+      const cepFormatado = formatarCep(inputCep.value);
+      inputCep.value = cepFormatado;
+      const digitos = apenasDigitos(cepFormatado);
+
+      if (digitos.length !== 8) {
+        freteCalculadoAtual = null;
+        if (statusEl) statusEl.textContent = "Informe um CEP com 8 números para calcular os KM.";
+        atualizarResumoCheckout();
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = "Consultando CEP e calculando distância em KM...";
+
+      try {
+        const cidadeAtual = document.getElementById("cliCidade").value || "Petrolina";
+        const destino = await resolverCoordenadas(
+          cepFormatado,
+          document.getElementById("cliEndereco").value,
+          document.getElementById("cliBairro").value,
+          cidadeAtual
+        );
+
+        if (destino?.dadosCep) {
+          if (destino.dadosCep.logradouro) {
+            document.getElementById("cliEndereco").value = destino.dadosCep.logradouro;
+          }
+          if (destino.dadosCep.bairro) {
+            document.getElementById("cliBairro").value = destino.dadosCep.bairro;
+          }
+          const locLower = String(destino.dadosCep.localidade || "").toLowerCase();
+          if (locLower.includes("juazeiro")) {
+            selecionarCidadeCliente("Juazeiro");
+          } else if (locLower.includes("petrolina")) {
+            selecionarCidadeCliente("Petrolina");
+          }
+        }
+
+        const origem = await resolverCoordenadas(
+          state.config.cepEmpresa || "56316-000",
+          "",
+          "João de Deus",
+          "Petrolina"
+        );
+
+        if (origem && destino) {
+          const km = calcularDistanciaRotaKm(origem.lat, origem.lon, destino.lat, destino.lon);
+          const valor = calcularValorFretePorKm(km);
+          freteCalculadoAtual = { km, valor, cep: cepFormatado };
+          if (statusEl) {
+            statusEl.textContent = `Distância: ${km.toFixed(1).replace(".", ",")} km • Entrega: ${formatarMoeda(valor)}`;
+          }
+        } else {
+          freteCalculadoAtual = null;
+          if (statusEl) {
+            statusEl.textContent = "CEP preenchido. Confirme rua e número da casa.";
+          }
+        }
+      } catch {
+        freteCalculadoAtual = null;
+        if (statusEl) {
+          statusEl.textContent = "Não foi possível calcular o KM agora; preencha o endereço normalmente.";
+        }
+      }
+
+      atualizarResumoCheckout();
+    }
+
+    async function recalcularSeEnderecoAlterado() {
+      const rua = document.getElementById("cliEndereco").value.trim();
+      const bairro = document.getElementById("cliBairro").value.trim();
+      const cidade = document.getElementById("cliCidade").value || "Petrolina";
+      const cep = formatarCep(document.getElementById("cliCep").value);
+      const statusEl = document.getElementById("statusCalculoFrete");
+
+      if (!rua && apenasDigitos(cep).length !== 8) return;
+
+      try {
+        const destino = await resolverCoordenadas(cep, rua, bairro, cidade);
+        const origem = await resolverCoordenadas(
+          state.config.cepEmpresa || "56316-000",
+          "",
+          "João de Deus",
+          "Petrolina"
+        );
+        if (origem && destino) {
+          const km = calcularDistanciaRotaKm(origem.lat, origem.lon, destino.lat, destino.lon);
+          const valor = calcularValorFretePorKm(km);
+          freteCalculadoAtual = { km, valor, cep };
+          if (statusEl) {
+            statusEl.textContent = `Distância: ${km.toFixed(1).replace(".", ",")} km • Entrega: ${formatarMoeda(valor)}`;
+          }
+          atualizarResumoCheckout();
+        }
+      } catch {}
+    }
+
+    function obterFreteCheckoutAtual() {
+      const cepDigitado = formatarCep(document.getElementById("cliCep")?.value || "");
+      if (freteCalculadoAtual && freteCalculadoAtual.cep === cepDigitado && Number.isFinite(freteCalculadoAtual.valor)) {
+        return {
+          km: freteCalculadoAtual.km,
+          valor: Number(freteCalculadoAtual.valor),
+          calculado: true
+        };
+      }
+      return {
+        km: null,
+        valor: 6.00,
+        calculado: false
+      };
+    }
+
+    function atualizarResumoCheckout() {
+      const sub = carrinho.reduce((acc, i) => acc + i.subtotal, 0);
+      const freteInfo = obterFreteCheckoutAtual();
+      const totalGeral = sub + freteInfo.valor;
+
+      document.getElementById("resSubtotal").textContent = formatarMoeda(sub);
+      document.getElementById("resTaxaLabel").textContent = freteInfo.calculado
+        ? `Taxa de entrega (${freteInfo.km.toFixed(1).replace(".", ",")} km)`
+        : "Taxa de entrega (0–1,0 km)";
+      document.getElementById("resTaxa").textContent = formatarMoeda(freteInfo.valor);
+      document.getElementById("resTotal").textContent = formatarMoeda(totalGeral);
+      calcularTrocoPreview();
+    }
+
+    // ==================== NUVEM / FIREBASE ====================
     function obterUrlFirebase() {
       const url = (state.config && state.config.firebaseUrl) || FIREBASE_DB_URL_PADRAO || "";
       return url.trim().replace(/\/+$/, "");
@@ -1007,17 +1391,16 @@
       state.config = {
         ...state.config,
         ...(nuvem.config || {}),
-        taxaEntrega: "A combinar",
         firebaseUrl: baseUrl || FIREBASE_DB_URL_PADRAO
       };
+      state.config.cepEmpresa = formatarCep(state.config.cepEmpresa || "56316-000");
+
       if (nuvem.produtos) {
         state.produtos = normalizarListaProdutos(nuvem.produtos);
       }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {
-        // Ignora erro de cota do navegador
-      }
+      } catch {}
       aplicarTema();
       renderizarCatalogo();
       if (!document.getElementById("adminConteudoBox").classList.contains("hidden")) {
@@ -1033,7 +1416,7 @@
       ultimoTimestampRecebido = agora;
 
       const payload = {
-        config: { ...state.config, taxaEntrega: "A combinar" },
+        config: { ...state.config },
         produtos: state.produtos,
         atualizadoEm: agora
       };
@@ -1100,9 +1483,7 @@
             }
           );
           return;
-        } catch {
-          // Fallback para REST
-        }
+        } catch {}
       }
 
       carregarDaNuvemViaRest();
@@ -1141,9 +1522,7 @@
             }))
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(leve));
-        } catch {
-          // Ignora erro de cota do navegador
-        }
+        } catch {}
       }
       if (sincronizarNuvem) {
         sincronizarParaNuvem();
@@ -1155,7 +1534,7 @@
     }
 
     function higienizarWhatsApp(numeroBruto) {
-      const digitos = String(numeroBruto || NUMERO_WHATSAPP_PADRAO).replace(/\D/g, "");
+      const digitos = apenasDigitos(numeroBruto || NUMERO_WHATSAPP_PADRAO);
       if (!digitos) return NUMERO_WHATSAPP_PADRAO;
       return digitos.startsWith("55") ? digitos : `55${digitos}`;
     }
@@ -1215,6 +1594,23 @@
       return String(tituloBruto || "Batata Big N").trim() || "Batata Big N";
     }
 
+    function aplicarFaixaPalavrasTopo() {
+      const box = document.getElementById("faixaPalavrasBox");
+      const pista = document.getElementById("faixaPalavrasTexto");
+      if (!box || !pista) return;
+
+      const ativa = state.config.faixaAtiva !== false;
+      box.classList.toggle("hidden", !ativa);
+      if (!ativa) return;
+
+      const textoLimpo = String(state.config.faixaTexto || "").trim() || "BIG N • BIG JOVEM • BIG FOME • BIG GG";
+      pista.innerHTML = `<span class="faixa-palavras-bloco">${escaparHtml(textoLimpo)}</span><span class="faixa-palavras-bloco" aria-hidden="true">${escaparHtml(textoLimpo)}</span>`;
+
+      const corEscolhida = state.config.faixaCor === "verde" ? "verde" : "amarelo";
+      pista.classList.remove("cor-amarelo", "cor-verde");
+      pista.classList.add(corEscolhida === "verde" ? "cor-verde" : "cor-amarelo");
+    }
+
     function aplicarTema() {
       document.documentElement.style.setProperty("--cor-primaria", state.config.corPrimaria || "#f97316");
       document.getElementById("nomeLojaHeader").textContent = state.config.nomeLoja;
@@ -1230,6 +1626,8 @@
         logoImg.classList.add("hidden");
         document.getElementById("logoFallback").classList.remove("hidden");
       }
+
+      aplicarFaixaPalavrasTopo();
 
       const aberta = state.config.lojaAberta !== false;
       const badge = document.getElementById("statusLojaBadge");
@@ -1282,7 +1680,7 @@
       fotoBigN.src = state.config.fotoBigN || FOTO_BIG_N_PADRAO;
 
       document.getElementById("chavePixExibida").textContent = state.config.chavePix;
-      document.getElementById("resTaxa").textContent = "A combinar";
+      atualizarResumoCheckout();
     }
 
     function renderizarCatalogo() {
@@ -1485,8 +1883,9 @@
     function atualizarBarraCarrinho() {
       const qtd = carrinho.reduce((acc, i) => acc + i.quantidade, 0);
       const sub = carrinho.reduce((acc, i) => acc + i.subtotal, 0);
+      const freteInfo = obterFreteCheckoutAtual();
       document.getElementById("qtdSacolaTopo").textContent = String(qtd);
-      document.getElementById("totalBarraCarrinho").textContent = formatarMoeda(sub);
+      document.getElementById("totalBarraCarrinho").textContent = formatarMoeda(qtd > 0 ? sub + freteInfo.valor : 0);
       document.getElementById("barraCarrinho").classList.toggle("hidden", qtd === 0);
     }
 
@@ -1529,11 +1928,7 @@
         )
         .join("");
 
-      const sub = carrinho.reduce((acc, i) => acc + i.subtotal, 0);
-      document.getElementById("resSubtotal").textContent = formatarMoeda(sub);
-      document.getElementById("resTaxa").textContent = "A combinar";
-      document.getElementById("resTotal").textContent = formatarMoeda(sub);
-      calcularTrocoPreview();
+      atualizarResumoCheckout();
     }
 
     function removerItemCarrinho(idx) {
@@ -1588,16 +1983,18 @@
       const precisa = document.getElementById("precisaTroco").checked;
       document.getElementById("campoValorTrocoBox").classList.toggle("hidden", !precisa);
       const sub = carrinho.reduce((acc, i) => acc + i.subtotal, 0);
+      const freteInfo = obterFreteCheckoutAtual();
+      const totalComFrete = sub + freteInfo.valor;
       const valorDado = parsePrecoNumero(document.getElementById("valorTrocoPara").value);
       const el = document.getElementById("textoTrocoCalculado");
       if (!precisa) {
         el.textContent = "";
         return;
       }
-      if (Number.isFinite(valorDado) && valorDado > sub) {
-        el.textContent = `Troco a levar: ${formatarMoeda(valorDado - sub)}`;
+      if (Number.isFinite(valorDado) && valorDado > totalComFrete) {
+        el.textContent = `Troco a levar: ${formatarMoeda(valorDado - totalComFrete)}`;
       } else {
-        el.textContent = `Total dos itens: ${formatarMoeda(sub)} (+ taxa a combinar)`;
+        el.textContent = `Total com entrega: ${formatarMoeda(totalComFrete)}`;
       }
     }
 
@@ -1625,6 +2022,7 @@
       const cliente = document.getElementById("cliNome").value.trim();
       const telefone = document.getElementById("cliTelefone").value.trim();
       const cidade = document.getElementById("cliCidade").value === "Juazeiro" ? "Juazeiro" : "Petrolina";
+      const cep = formatarCep(document.getElementById("cliCep").value);
       const enderecoRua = document.getElementById("cliEndereco").value.trim();
       const numeroCasa = document.getElementById("cliNumero").value.trim();
       const bairro = document.getElementById("cliBairro").value.trim();
@@ -1632,7 +2030,10 @@
       const metodoPag = document.getElementById("pagMetodo").value;
 
       const sub = carrinho.reduce((acc, i) => acc + i.subtotal, 0);
-      const totalNum = sub;
+      const freteInfo = obterFreteCheckoutAtual();
+      const totalNum = sub + freteInfo.valor;
+      const subFormatado = sub.toFixed(2);
+      const freteFormatado = freteInfo.valor.toFixed(2);
       const totalFormatado = totalNum.toFixed(2);
 
       let statusPagamentoLinha = "";
@@ -1660,9 +2061,12 @@
         }
       }
 
-      const enderecoCompleto = `${enderecoRua}, nº ${numeroCasa} - ${bairro}${referencia ? ` (Ref: ${referencia})` : ""}`;
+      const enderecoCompleto = `${enderecoRua}, nº ${numeroCasa} - ${bairro}${cep ? ` • CEP ${cep}` : ""}${referencia ? ` (Ref: ${referencia})` : ""}`;
       const produtosTexto = formatarResumoProdutosTexto(carrinho);
       const numeroPedido = obterProximoNumeroPedido();
+      const linhaDistancia = freteInfo.calculado
+        ? `Distancia: ${freteInfo.km.toFixed(1).replace(".", ",")} km\n`
+        : "";
 
       const texto = `PEDIDO NUMERO ${numeroPedido}
 ----------------------------
@@ -1670,14 +2074,15 @@ Cliente: ${cliente}
 Telefone: ${telefone}
 Cidade: ${cidade}
 Endereco: ${enderecoCompleto}
-----------------------------
+${linhaDistancia}----------------------------
 ITENS DO PEDIDO:
 ${produtosTexto}
 ----------------------------
 Pagamento: ${pagamentoDescricao}
 Status Pagamento: ${statusPagamentoLinha}
-Subtotal itens: R$ ${totalFormatado}
-Taxa de entrega: A combinar`;
+Subtotal itens: R$ ${subFormatado}
+Taxa de entrega: R$ ${freteFormatado}
+Total geral: R$ ${totalFormatado}`;
 
       const numeroDestino = higienizarWhatsApp(state.config.whatsapp);
       const mensagemCodificada = encodeURIComponent(texto);
@@ -1715,6 +2120,7 @@ Taxa de entrega: A combinar`;
       caixaConf.classList.remove("hidden");
 
       carrinho = [];
+      freteCalculadoAtual = null;
       atualizarBarraCarrinho();
       fecharCarrinho();
 
@@ -2077,12 +2483,16 @@ Taxa de entrega: A combinar`;
     }
 
     function carregarCamposConfig() {
+      document.getElementById("cfgFaixaAtiva").value = state.config.faixaAtiva !== false ? "true" : "false";
+      document.getElementById("cfgFaixaCor").value = state.config.faixaCor === "verde" ? "verde" : "amarelo";
+      document.getElementById("cfgFaixaTexto").value = state.config.faixaTexto || "BIG N • BIG JOVEM • BIG FOME • BIG GG";
+      document.getElementById("cfgCepEmpresa").value = formatarCep(state.config.cepEmpresa || "56316-000");
       document.getElementById("cfgNomeLoja").value = state.config.nomeLoja;
       document.getElementById("cfgLojaAberta").value = state.config.lojaAberta !== false ? "true" : "false";
       document.getElementById("cfgLogoUrl").value = state.config.logoUrl && !state.config.logoUrl.startsWith("data:") ? state.config.logoUrl : "";
       document.getElementById("cfgWhatsapp").value = state.config.whatsapp;
       document.getElementById("cfgPix").value = state.config.chavePix;
-      document.getElementById("cfgTaxa").value = "A combinar";
+      document.getElementById("cfgTaxa").value = "Tabela por KM configurada";
       const pBigN = obterPrecoBigNAtual();
       document.getElementById("cfgPrecoBigN").value = pBigN !== null ? String(pBigN) : "";
       document.getElementById("cfgSeloBigN").value = state.config.seloBigN || "MAIS PEDIDA • BIG N";
@@ -2106,6 +2516,11 @@ Taxa de entrega: A combinar`;
       if (fotoBigNDigitada.startsWith("http") || fotoBigNDigitada.startsWith("data:")) {
         state.config.fotoBigN = fotoBigNDigitada;
       }
+
+      state.config.faixaAtiva = document.getElementById("cfgFaixaAtiva").value === "true";
+      state.config.faixaCor = document.getElementById("cfgFaixaCor").value === "verde" ? "verde" : "amarelo";
+      state.config.faixaTexto = document.getElementById("cfgFaixaTexto").value.trim() || "BIG N • BIG JOVEM • BIG FOME • BIG GG";
+      state.config.cepEmpresa = formatarCep(document.getElementById("cfgCepEmpresa").value) || "56316-000";
 
       state.config.nomeLoja = document.getElementById("cfgNomeLoja").value.trim() || "Batataria Dois Irmãos";
       state.config.lojaAberta = document.getElementById("cfgLojaAberta").value === "true";
@@ -2133,6 +2548,8 @@ Taxa de entrega: A combinar`;
       state.config.firebaseUrl = document.getElementById("cfgFirebaseUrl").value.trim().replace(/\/+$/, "") || FIREBASE_DB_URL_PADRAO;
       state.config.bannerTitulo = formatarTituloLimpo(document.getElementById("cfgBannerTitulo").value);
       state.config.bannerDescricao = document.getElementById("cfgBannerDesc").value.trim();
+
+      freteCalculadoAtual = null;
       salvarEstado();
       iniciarEscutaTempoRealNuvem();
       aplicarTema();
