@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Batataria Dois Irmãos — Delivery</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -141,6 +142,23 @@
       color: #ecfdf5;
       box-shadow: 0 8px 20px -10px rgba(34, 197, 94, 0.55);
     }
+
+    .btn-cidade {
+      border-radius: 0.85rem;
+      border: 1.5px solid rgba(249, 115, 22, 0.28);
+      background-color: #151210;
+      color: #fef3c7;
+      transition: all 0.16s ease;
+    }
+    .btn-cidade:hover {
+      border-color: rgba(250, 204, 21, 0.55);
+    }
+    .btn-cidade.ativo {
+      border-color: #facc15;
+      background: linear-gradient(145deg, rgba(234, 88, 12, 0.34), rgba(217, 119, 6, 0.22));
+      color: #ffffff;
+      box-shadow: 0 6px 16px -8px rgba(250, 204, 21, 0.5);
+    }
   </style>
 </head>
 <body class="min-h-screen pb-28">
@@ -200,10 +218,10 @@
           <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <span class="text-[11px] uppercase tracking-wider font-extrabold bg-black/30 px-2.5 py-0.5 rounded-full">Oferta do dia</span>
             <span id="seloAnimadoBigN" class="badge-animado-bign text-[11px] font-black uppercase tracking-wider px-3 py-0.5 rounded-full">
-              ⚡ MAIS PEDIDA • BIG N
+              MAIS PEDIDA • BIG N
             </span>
           </div>
-          <h2 id="bannerTitulo" class="text-xl sm:text-2xl font-black drop-shadow leading-tight">🔥 Batata Big N</h2>
+          <h2 id="bannerTitulo" class="text-xl sm:text-2xl font-black drop-shadow leading-tight">Batata Big N</h2>
           <p id="bannerDescricao" class="text-xs sm:text-sm text-amber-50/95 leading-relaxed">
             Calabresa, cheddar cremoso, queijo ralado e batata crocante no pote caprichado.
           </p>
@@ -211,8 +229,8 @@
             <span id="precoDestaqueBigN" class="text-lg sm:text-xl font-black text-emerald-400 bg-[#120d0a] px-3.5 py-1 rounded-xl border border-emerald-500/45 shadow-sm">
               R$ 59,99
             </span>
-            <button type="button" onclick="pedirBigNDireto()" class="bg-[#120d0a] hover:bg-[#1e1510] text-amber-200 font-extrabold text-xs px-4 py-2 rounded-xl border border-amber-300/40 shadow-md transition">
-              + Pedir Big N agora
+            <button type="button" id="btnPedirOfertaDia" onclick="pedirBigNDireto()" class="bg-[#120d0a] hover:bg-[#1e1510] text-amber-200 font-extrabold text-xs px-4 py-2 rounded-xl border border-amber-300/40 shadow-md transition cursor-pointer">
+              + Pedir agora
             </button>
           </div>
         </div>
@@ -314,6 +332,20 @@
           <input id="cliNome" type="text" required placeholder="Nome completo" class="campo-preto rounded-xl px-3 py-2 text-sm" />
           <input id="cliTelefone" type="tel" required placeholder="WhatsApp (ex: 87 99999-9999)" class="campo-preto rounded-xl px-3 py-2 text-sm" />
         </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold uppercase text-amber-300">Em qual cidade você mora?</label>
+          <input id="cliCidade" type="hidden" value="Petrolina" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btnCidadePetrolina" onclick="selecionarCidadeCliente('Petrolina')" class="btn-cidade ativo py-2.5 px-3 text-xs font-extrabold cursor-pointer">
+              Petrolina
+            </button>
+            <button type="button" id="btnCidadeJuazeiro" onclick="selecionarCidadeCliente('Juazeiro')" class="btn-cidade py-2.5 px-3 text-xs font-extrabold cursor-pointer">
+              Juazeiro
+            </button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-3 gap-2.5">
           <input id="cliEndereco" type="text" required placeholder="Rua / Avenida" class="campo-preto col-span-2 rounded-xl px-3 py-2 text-sm" />
           <input id="cliNumero" type="text" required placeholder="Número" class="campo-preto rounded-xl px-3 py-2 text-sm" />
@@ -326,15 +358,34 @@
         <p class="text-xs font-bold uppercase text-amber-400 pt-1">Forma de pagamento</p>
         <input id="pagMetodo" type="hidden" value="PIX" />
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" id="btnPagPIX" onclick="selecionarMetodoPagamento('PIX')" class="card-pagamento ativo p-3 text-center flex flex-col items-center justify-center gap-1 cursor-pointer">
+          <button type="button" id="btnPagPIX" onclick="selecionarMetodoPagamento('PIX')" class="card-pagamento ativo p-3 text-center flex flex-col items-center justify-center gap-1.5 cursor-pointer">
+            <span class="w-8 h-8 rounded-xl bg-teal-500/15 border border-teal-400/35 flex items-center justify-center text-teal-300">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12.71 2.29a1 1 0 0 0-1.42 0l-4.24 4.24a3.5 3.5 0 0 0 0 4.95l1.41 1.41 2.83-2.83a1 1 0 0 1 1.42 0l2.83 2.83 1.41-1.41a3.5 3.5 0 0 0 0-4.95l-4.24-4.24Zm0 19.42a1 1 0 0 1-1.42 0l-4.24-4.24a3.5 3.5 0 0 1 0-4.95l1.41-1.41 2.83 2.83a1 1 0 0 0 1.42 0l2.83-2.83 1.41 1.41a3.5 3.5 0 0 1 0 4.95l-4.24 4.24ZM4.93 10.59 3.51 12l1.42 1.41a1.5 1.5 0 0 0 2.12 0l1.41-1.41-1.41-1.41a1.5 1.5 0 0 0-2.12 0Zm14.14 0a1.5 1.5 0 0 0-2.12 0L15.54 12l1.41 1.41a1.5 1.5 0 0 0 2.12 0L20.49 12l-1.42-1.41Z"/>
+              </svg>
+            </span>
             <span class="text-xs font-extrabold">PIX</span>
             <span class="text-[10px] opacity-80">Transferência</span>
           </button>
-          <button type="button" id="btnPagCartao" onclick="selecionarMetodoPagamento('Cartão na entrega')" class="card-pagamento p-3 text-center flex flex-col items-center justify-center gap-1 cursor-pointer">
+          <button type="button" id="btnPagCartao" onclick="selecionarMetodoPagamento('Cartão na entrega')" class="card-pagamento p-3 text-center flex flex-col items-center justify-center gap-1.5 cursor-pointer">
+            <span class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-amber-300">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="2.5"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+                <line x1="6" y1="15" x2="11" y2="15"></line>
+              </svg>
+            </span>
             <span class="text-xs font-extrabold">Cartão</span>
-            <span class="text-[10px] opacity-80">Crédito/Débito</span>
+            <span class="text-[10px] opacity-80">Na entrega</span>
           </button>
-          <button type="button" id="btnPagDinheiro" onclick="selecionarMetodoPagamento('Dinheiro')" class="card-pagamento p-3 text-center flex flex-col items-center justify-center gap-1 cursor-pointer">
+          <button type="button" id="btnPagDinheiro" onclick="selecionarMetodoPagamento('Dinheiro')" class="card-pagamento p-3 text-center flex flex-col items-center justify-center gap-1.5 cursor-pointer">
+            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center text-emerald-300">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                <circle cx="12" cy="12" r="2.5"></circle>
+                <path d="M6 12h.01M18 12h.01"></path>
+              </svg>
+            </span>
             <span class="text-xs font-extrabold">Dinheiro</span>
             <span class="text-[10px] opacity-80">Na entrega</span>
           </button>
@@ -368,9 +419,9 @@
 
         <div class="bg-[#0b0908] rounded-2xl p-3 space-y-1 text-sm border border-orange-500/20">
           <div class="flex justify-between text-amber-100/70"><span>Subtotal</span><span id="resSubtotal">R$ 0,00</span></div>
-          <div class="flex justify-between text-amber-100/70"><span>Taxa de entrega</span><span id="resTaxa">R$ 5,00</span></div>
+          <div class="flex justify-between text-amber-300 font-semibold"><span>Taxa de entrega</span><span id="resTaxa">A combinar</span></div>
           <div class="flex justify-between font-extrabold text-base text-white pt-1 border-t border-orange-500/20">
-            <span>Total</span><span id="resTotal">R$ 0,00</span>
+            <span>Total dos itens</span><span id="resTotal">R$ 0,00</span>
           </div>
         </div>
 
@@ -506,16 +557,16 @@
               <input id="cfgPix" type="text" class="campo-preto w-full rounded-xl px-3 py-2" />
             </div>
             <div>
-              <label class="block text-amber-200/75 mb-1">Taxa de entrega (R$)</label>
-              <input id="cfgTaxa" type="number" step="0.01" class="campo-preto w-full rounded-xl px-3 py-2" />
+              <label class="block text-amber-200/75 mb-1">Taxa de entrega</label>
+              <input id="cfgTaxa" type="text" value="A combinar" readonly class="campo-preto w-full rounded-xl px-3 py-2 opacity-75 cursor-not-allowed" />
             </div>
             <div>
-              <label class="block text-amber-200/75 mb-1">Preço da Batata Big N (R$ — deixe vazio p/ ocultar)</label>
+              <label class="block text-amber-200/75 mb-1">Preço da Oferta do Dia (R$ — deixe vazio p/ ocultar)</label>
               <input id="cfgPrecoBigN" type="number" step="0.01" min="0" placeholder="Ex: 59.99 (vazio = sem preço)" class="campo-preto w-full rounded-xl px-3 py-2" />
             </div>
             <div>
-              <label class="block text-amber-200/75 mb-1">Selo animado da Batata Big N</label>
-              <input id="cfgSeloBigN" type="text" placeholder="Ex: ⚡ MAIS PEDIDA • BIG N" class="campo-preto w-full rounded-xl px-3 py-2" />
+              <label class="block text-amber-200/75 mb-1">Selo animado da Oferta do Dia</label>
+              <input id="cfgSeloBigN" type="text" placeholder="Ex: MAIS PEDIDA • BIG N" class="campo-preto w-full rounded-xl px-3 py-2" />
             </div>
             <div>
               <label class="block text-amber-200/75 mb-1">Imagem da Oferta do Dia (URL ou arquivo)</label>
@@ -605,6 +656,7 @@
     inicializarFirebase(firebaseConfig.databaseURL);
 
     const STORAGE_KEY = "batataria_dois_irmaos_dados";
+    const CONTADOR_PEDIDOS_KEY = "batataria_dois_irmaos_contador_pedidos";
     const NUMERO_WHATSAPP_PADRAO = "5587991927187";
     const FIREBASE_DB_URL_PADRAO = firebaseConfig.databaseURL || "https://batataria-dois-irmaos-default-rtdb.firebaseio.com";
 
@@ -742,12 +794,12 @@
         lojaAberta: true,
         whatsapp: NUMERO_WHATSAPP_PADRAO,
         chavePix: "87991927187",
-        taxaEntrega: 5.0,
+        taxaEntrega: "A combinar",
         corPrimaria: "#f97316",
         senhaAdmin: "071420",
-        bannerTitulo: "🔥 Batata Big N",
+        bannerTitulo: "Batata Big N",
         bannerDescricao: "Calabresa, cheddar cremoso, queijo ralado e batata crocante no pote caprichado.",
-        seloBigN: "⚡ MAIS PEDIDA • BIG N",
+        seloBigN: "MAIS PEDIDA • BIG N",
         precoBigN: 59.99,
         fotoBigN: FOTO_BIG_N_PADRAO,
         firebaseUrl: FIREBASE_DB_URL_PADRAO
@@ -890,7 +942,7 @@
         ...base,
         ...parsed,
         produtos: produtosNormalizados,
-        config: { ...base.config, ...(parsed.config || {}) }
+        config: { ...base.config, ...(parsed.config || {}), taxaEntrega: "A combinar" }
       };
     }
 
@@ -902,6 +954,23 @@
       } catch {
         return structuredClone(estadoPadrao);
       }
+    }
+
+    function obterProximoNumeroPedido() {
+      let atual = 0;
+      try {
+        const salvo = Number(localStorage.getItem(CONTADOR_PEDIDOS_KEY) || "0");
+        if (Number.isFinite(salvo) && salvo >= 0) atual = salvo;
+      } catch {
+        atual = 0;
+      }
+      const proximo = atual + 1;
+      try {
+        localStorage.setItem(CONTADOR_PEDIDOS_KEY, String(proximo));
+      } catch {
+        // Ignora erro de cota
+      }
+      return String(proximo).padStart(3, "0");
     }
 
     let state = carregarEstado();
@@ -938,6 +1007,7 @@
       state.config = {
         ...state.config,
         ...(nuvem.config || {}),
+        taxaEntrega: "A combinar",
         firebaseUrl: baseUrl || FIREBASE_DB_URL_PADRAO
       };
       if (nuvem.produtos) {
@@ -963,7 +1033,7 @@
       ultimoTimestampRecebido = agora;
 
       const payload = {
-        config: state.config,
+        config: { ...state.config, taxaEntrega: "A combinar" },
         produtos: state.produtos,
         atualizadoEm: agora
       };
@@ -1097,16 +1167,52 @@
       return Number.isFinite(num) && num > 0 ? num : null;
     }
 
-    function pedirBigNDireto() {
-      const prodBigN = state.produtos.find((p) => p.id === 101 || /^BIG\s*N$/i.test(p.nome));
-      if (prodBigN) {
-        abrirModalProduto(prodBigN.id);
+    function encontrarProdutoDestaqueOfertaDia() {
+      const tituloLimpo = String(state.config?.bannerTitulo || "")
+        .trim()
+        .toLowerCase();
+
+      const porId = state.produtos.find((p) => Number(p.id) === 101);
+      if (porId) return porId;
+
+      if (tituloLimpo) {
+        const porTitulo = state.produtos.find((p) => String(p.nome || "").trim().toLowerCase() === tituloLimpo);
+        if (porTitulo) return porTitulo;
       }
+
+      const porBigN = state.produtos.find((p) => /^BIG\s*N$/i.test(String(p.nome || "").trim()));
+      if (porBigN) return porBigN;
+
+      const precoDestaque = obterPrecoBigNAtual();
+      const nomeDestaque = tituloLimpo
+        ? String(state.config.bannerTitulo || "BIG N").trim()
+        : "BIG N";
+
+      return {
+        id: 101,
+        nome: nomeDestaque || "BIG N",
+        categoria: "Batatas",
+        preco: precoDestaque ?? 59.99,
+        descricao: state.config?.bannerDescricao || "Porção especial da oferta do dia.",
+        foto: state.config?.fotoBigN || FOTO_BIG_N_PADRAO,
+        ativo: true,
+        opcoes: [],
+        adicionais: []
+      };
     }
 
-    function formatarTituloComFoguinho(tituloBruto) {
-      const texto = String(tituloBruto || "Batata Big N").trim();
-      return texto.startsWith("🔥") ? texto : `🔥 ${texto}`;
+    function pedirBigNDireto() {
+      const alvo = encontrarProdutoDestaqueOfertaDia();
+      if (!alvo) return;
+      const existeNaLista = state.produtos.some((p) => Number(p.id) === Number(alvo.id));
+      if (!existeNaLista) {
+        state.produtos.unshift(normalizarProduto(alvo));
+      }
+      abrirModalProduto(Number(alvo.id));
+    }
+
+    function formatarTituloLimpo(tituloBruto) {
+      return String(tituloBruto || "Batata Big N").trim() || "Batata Big N";
     }
 
     function aplicarTema() {
@@ -1159,9 +1265,9 @@
         }
       }
 
-      document.getElementById("bannerTitulo").textContent = formatarTituloComFoguinho(state.config.bannerTitulo);
+      document.getElementById("bannerTitulo").textContent = formatarTituloLimpo(state.config.bannerTitulo);
       document.getElementById("bannerDescricao").textContent = state.config.bannerDescricao || "";
-      document.getElementById("seloAnimadoBigN").textContent = state.config.seloBigN || "⚡ MAIS PEDIDA • BIG N";
+      document.getElementById("seloAnimadoBigN").textContent = state.config.seloBigN || "MAIS PEDIDA • BIG N";
 
       const precoBigN = obterPrecoBigNAtual();
       const precoEl = document.getElementById("precoDestaqueBigN");
@@ -1176,7 +1282,7 @@
       fotoBigN.src = state.config.fotoBigN || FOTO_BIG_N_PADRAO;
 
       document.getElementById("chavePixExibida").textContent = state.config.chavePix;
-      document.getElementById("resTaxa").textContent = formatarMoeda(state.config.taxaEntrega);
+      document.getElementById("resTaxa").textContent = "A combinar";
     }
 
     function renderizarCatalogo() {
@@ -1208,7 +1314,7 @@
         .map((p) => {
           const catLabel = normalizarCategoria(p.categoria);
           const destaqueBig = /^BIG\s/i.test(p.nome);
-          const isBigN = p.id === 101 || /^BIG\s*N$/i.test(p.nome);
+          const isBigN = Number(p.id) === 101 || /^BIG\s*N$/i.test(p.nome);
           const precoExibido = isBigN ? obterPrecoBigNAtual() : Number(p.preco || 0);
           const tagBebida = catLabel === "Bebidas" && p.tipoBebida ? ` • ${p.tipoBebida}` : "";
           const fotoUrl = p.foto || criarFotoIlustrativa(p.nome, catLabel, "#9a3412");
@@ -1242,7 +1348,7 @@
     }
 
     function abrirModalProduto(id) {
-      produtoEmModal = state.produtos.find((p) => p.id === id);
+      produtoEmModal = state.produtos.find((p) => Number(p.id) === Number(id));
       if (!produtoEmModal) return;
       qtdModal = 1;
       const catLabel = normalizarCategoria(produtoEmModal.categoria);
@@ -1307,7 +1413,7 @@
 
     function obterPrecoBaseProduto(prod) {
       if (!prod) return 0;
-      if (prod.id === 101 || /^BIG\s*N$/i.test(prod.nome)) {
+      if (Number(prod.id) === 101 || /^BIG\s*N$/i.test(prod.nome)) {
         const pBigN = obterPrecoBigNAtual();
         return pBigN !== null ? pBigN : 0;
       }
@@ -1384,6 +1490,13 @@
       document.getElementById("barraCarrinho").classList.toggle("hidden", qtd === 0);
     }
 
+    function selecionarCidadeCliente(cidade) {
+      const cidadeValida = cidade === "Juazeiro" ? "Juazeiro" : "Petrolina";
+      document.getElementById("cliCidade").value = cidadeValida;
+      document.getElementById("btnCidadePetrolina").classList.toggle("ativo", cidadeValida === "Petrolina");
+      document.getElementById("btnCidadeJuazeiro").classList.toggle("ativo", cidadeValida === "Juazeiro");
+    }
+
     function abrirCarrinho() {
       if (carrinho.length === 0) return;
       renderizarItensCheckout();
@@ -1417,10 +1530,9 @@
         .join("");
 
       const sub = carrinho.reduce((acc, i) => acc + i.subtotal, 0);
-      const taxa = Number(state.config.taxaEntrega || 0);
       document.getElementById("resSubtotal").textContent = formatarMoeda(sub);
-      document.getElementById("resTaxa").textContent = formatarMoeda(taxa);
-      document.getElementById("resTotal").textContent = formatarMoeda(sub + taxa);
+      document.getElementById("resTaxa").textContent = "A combinar";
+      document.getElementById("resTotal").textContent = formatarMoeda(sub);
       calcularTrocoPreview();
     }
 
@@ -1476,17 +1588,16 @@
       const precisa = document.getElementById("precisaTroco").checked;
       document.getElementById("campoValorTrocoBox").classList.toggle("hidden", !precisa);
       const sub = carrinho.reduce((acc, i) => acc + i.subtotal, 0);
-      const total = sub + Number(state.config.taxaEntrega || 0);
       const valorDado = parsePrecoNumero(document.getElementById("valorTrocoPara").value);
       const el = document.getElementById("textoTrocoCalculado");
       if (!precisa) {
         el.textContent = "";
         return;
       }
-      if (Number.isFinite(valorDado) && valorDado > total) {
-        el.textContent = `Troco a levar: ${formatarMoeda(valorDado - total)}`;
+      if (Number.isFinite(valorDado) && valorDado > sub) {
+        el.textContent = `Troco a levar: ${formatarMoeda(valorDado - sub)}`;
       } else {
-        el.textContent = `Total do pedido: ${formatarMoeda(total)}`;
+        el.textContent = `Total dos itens: ${formatarMoeda(sub)} (+ taxa a combinar)`;
       }
     }
 
@@ -1496,7 +1607,7 @@
           const op = item.opcao ? ` (${item.opcao})` : "";
           const add = item.adicionais && item.adicionais.length ? `\n  Adicionais: ${item.adicionais.join(", ")}` : "";
           const obs = item.observacao ? `\n  Obs: ${item.observacao}` : "";
-          return `- ${item.quantidade}x ${item.nome}${op} (${formatarMoeda(item.subtotal)})${add}${obs}`;
+          return `- ${item.quantidade}x ${item.nome}${op} = ${formatarMoeda(item.subtotal)}${add}${obs}`;
         })
         .join("\n");
     }
@@ -1513,6 +1624,7 @@
 
       const cliente = document.getElementById("cliNome").value.trim();
       const telefone = document.getElementById("cliTelefone").value.trim();
+      const cidade = document.getElementById("cliCidade").value === "Juazeiro" ? "Juazeiro" : "Petrolina";
       const enderecoRua = document.getElementById("cliEndereco").value.trim();
       const numeroCasa = document.getElementById("cliNumero").value.trim();
       const bairro = document.getElementById("cliBairro").value.trim();
@@ -1520,52 +1632,68 @@
       const metodoPag = document.getElementById("pagMetodo").value;
 
       const sub = carrinho.reduce((acc, i) => acc + i.subtotal, 0);
-      const taxa = Number(state.config.taxaEntrega || 0);
-      const totalNum = sub + taxa;
+      const totalNum = sub;
       const totalFormatado = totalNum.toFixed(2);
 
-      let pagamentoDescricao = metodoPag;
-      if (metodoPag === "Dinheiro") {
+      let statusPagamentoLinha = "";
+      let pagamentoDescricao = "";
+      if (metodoPag === "PIX") {
+        if (comprovanteSelecionado) {
+          statusPagamentoLinha = `[PAGAMENTO CONFIRMADO - PIX] Comprovante: ${comprovanteSelecionado.nome}`;
+          pagamentoDescricao = `PIX (Comprovante anexado: ${comprovanteSelecionado.nome})`;
+        } else {
+          statusPagamentoLinha = "[PAGAMENTO PIX] Enviar comprovante na conversa";
+          pagamentoDescricao = "PIX (Enviar comprovante na conversa)";
+        }
+      } else if (metodoPag === "Cartão na entrega") {
+        statusPagamentoLinha = "[PAGAMENTO NA ENTREGA - CARTAO]";
+        pagamentoDescricao = "Cartão na entrega";
+      } else {
         const precisaTroco = document.getElementById("precisaTroco").checked;
         const trocoPara = parsePrecoNumero(document.getElementById("valorTrocoPara").value);
-        pagamentoDescricao = precisaTroco && Number.isFinite(trocoPara) && trocoPara > 0
-          ? `Dinheiro (Troco para R$ ${trocoPara.toFixed(2)})`
-          : "Dinheiro (Sem troco)";
-      } else if (metodoPag === "PIX") {
-        pagamentoDescricao = comprovanteSelecionado
-          ? `PIX (Comprovante selecionado: ${comprovanteSelecionado.nome} — enviar na conversa)`
-          : "PIX (Enviar comprovante na conversa)";
+        if (precisaTroco && Number.isFinite(trocoPara) && trocoPara > 0) {
+          statusPagamentoLinha = `[PAGAMENTO NA ENTREGA - DINHEIRO] Troco para R$ ${trocoPara.toFixed(2)}`;
+          pagamentoDescricao = `Dinheiro (Troco para R$ ${trocoPara.toFixed(2)})`;
+        } else {
+          statusPagamentoLinha = "[PAGAMENTO NA ENTREGA - DINHEIRO] Sem troco";
+          pagamentoDescricao = "Dinheiro (Sem troco)";
+        }
       }
 
       const enderecoCompleto = `${enderecoRua}, nº ${numeroCasa} - ${bairro}${referencia ? ` (Ref: ${referencia})` : ""}`;
       const produtosTexto = formatarResumoProdutosTexto(carrinho);
+      const numeroPedido = obterProximoNumeroPedido();
 
-      const texto = `NOVO PEDIDO
-
+      const texto = `PEDIDO NUMERO ${numeroPedido}
+----------------------------
 Cliente: ${cliente}
 Telefone: ${telefone}
-Endereço: ${enderecoCompleto}
-
-Produtos:
+Cidade: ${cidade}
+Endereco: ${enderecoCompleto}
+----------------------------
+ITENS DO PEDIDO:
 ${produtosTexto}
-
+----------------------------
 Pagamento: ${pagamentoDescricao}
-Total: R$ ${totalFormatado}`;
+Status Pagamento: ${statusPagamentoLinha}
+Subtotal itens: R$ ${totalFormatado}
+Taxa de entrega: A combinar`;
 
       const numeroDestino = higienizarWhatsApp(state.config.whatsapp);
       const mensagemCodificada = encodeURIComponent(texto);
       const linkWhatsApp = `https://wa.me/${numeroDestino}?text=${mensagemCodificada}`;
 
-      const pedidoId = Math.floor(1000 + Math.random() * 9000);
       const novoPedido = {
-        id: pedidoId,
+        id: numeroPedido,
         status: "Recebido",
         criadoEm: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
         cliente,
         telefone,
+        cidade,
         endereco: enderecoCompleto,
         produtosTexto,
         pagamento: pagamentoDescricao,
+        statusPagamento: statusPagamentoLinha,
         total: totalNum,
         comprovantePix: comprovanteSelecionado,
         resumoTexto: texto,
@@ -1579,7 +1707,7 @@ Total: R$ ${totalFormatado}`;
       salvarEstado(false);
 
       const caixaConf = document.getElementById("caixaConfirmacao");
-      document.getElementById("confirmacaoId").textContent = `Pedido #${pedidoId}`;
+      document.getElementById("confirmacaoId").textContent = `Pedido #${numeroPedido}`;
       document.getElementById("previewRecibo").textContent = texto;
       const linkEl = document.getElementById("linkWhatsAppDireto");
       linkEl.href = linkWhatsApp;
@@ -1666,8 +1794,8 @@ Total: R$ ${totalFormatado}`;
           (p) => `
           <div class="bg-[#1b1512] border border-orange-500/20 rounded-xl p-3 space-y-2 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-bold text-white">#${p.id} • ${escaparHtml(p.cliente)} (${p.criadoEm})</span>
-              <select onchange="alterarStatusPedido(${p.id}, this.value)" class="campo-preto rounded-lg px-2 py-1">
+              <span class="font-bold text-white">#${escaparHtml(p.id)} • ${escaparHtml(p.cliente)} (${p.criadoEm})</span>
+              <select onchange="alterarStatusPedido('${escaparHtml(p.id)}', this.value)" class="campo-preto rounded-lg px-2 py-1">
                 ${statusLista.map((st) => `<option value="${st}" ${p.status === st ? "selected" : ""}>${st}</option>`).join("")}
               </select>
             </div>
@@ -1681,7 +1809,7 @@ Total: R$ ${totalFormatado}`;
     }
 
     function alterarStatusPedido(id, novoStatus) {
-      const ped = state.pedidos.find((x) => x.id === id);
+      const ped = state.pedidos.find((x) => String(x.id) === String(id));
       if (!ped) return;
       ped.status = novoStatus;
       salvarEstado(false);
@@ -1692,7 +1820,7 @@ Total: R$ ${totalFormatado}`;
       el.innerHTML = state.produtos
         .map((p) => {
           const catLabel = normalizarCategoria(p.categoria);
-          const isBigN = p.id === 101 || /^BIG\s*N$/i.test(p.nome);
+          const isBigN = Number(p.id) === 101 || /^BIG\s*N$/i.test(p.nome);
           const precoMostrar = isBigN ? obterPrecoBigNAtual() : Number(p.preco || 0);
           const tipoLabel = catLabel === "Bebidas" && p.tipoBebida ? ` • ${p.tipoBebida}` : "";
           const fotoUrl = p.foto || criarFotoIlustrativa(p.nome, catLabel, "#9a3412");
@@ -1794,9 +1922,9 @@ Total: R$ ${totalFormatado}`;
         p.foto = fotoCampo;
       }
 
-      if (p.id === 101 || /^BIG\s*N$/i.test(p.nome)) {
+      if (Number(p.id) === 101 || /^BIG\s*N$/i.test(p.nome)) {
         state.config.fotoBigN = p.foto;
-        state.config.bannerTitulo = formatarTituloComFoguinho(p.nome);
+        state.config.bannerTitulo = formatarTituloLimpo(p.nome);
         if (p.descricao) state.config.bannerDescricao = p.descricao;
       }
 
@@ -1877,11 +2005,11 @@ Total: R$ ${totalFormatado}`;
     function editarPrecoProduto(id) {
       const p = state.produtos.find((x) => x.id === id);
       if (!p) return;
-      const isBigN = p.id === 101 || /^BIG\s*N$/i.test(p.nome);
+      const isBigN = Number(p.id) === 101 || /^BIG\s*N$/i.test(p.nome);
       const valorAtual = isBigN ? (obterPrecoBigNAtual() ?? "") : String(p.preco);
       const novo = prompt(
         isBigN
-          ? "Novo preço da Batata Big N (ex: 59.99) ou deixe vazio / 0 para retirar o preço:"
+          ? "Novo preço da Oferta do Dia (ex: 59.99) ou deixe vazio / 0 para retirar o preço:"
           : "Novo preço (ex: 25.90):",
         String(valorAtual)
       );
@@ -1937,7 +2065,7 @@ Total: R$ ${totalFormatado}`;
       reader.onload = () => {
         const dataUrl = String(reader.result || "");
         state.config.fotoBigN = dataUrl;
-        const prodBigN = state.produtos.find((p) => p.id === 101 || /^BIG\s*N$/i.test(p.nome));
+        const prodBigN = state.produtos.find((p) => Number(p.id) === 101 || /^BIG\s*N$/i.test(p.nome));
         if (prodBigN) prodBigN.foto = dataUrl;
         document.getElementById("cfgFotoBigNUrl").value = file.name;
         salvarEstado();
@@ -1954,15 +2082,15 @@ Total: R$ ${totalFormatado}`;
       document.getElementById("cfgLogoUrl").value = state.config.logoUrl && !state.config.logoUrl.startsWith("data:") ? state.config.logoUrl : "";
       document.getElementById("cfgWhatsapp").value = state.config.whatsapp;
       document.getElementById("cfgPix").value = state.config.chavePix;
-      document.getElementById("cfgTaxa").value = state.config.taxaEntrega;
+      document.getElementById("cfgTaxa").value = "A combinar";
       const pBigN = obterPrecoBigNAtual();
       document.getElementById("cfgPrecoBigN").value = pBigN !== null ? String(pBigN) : "";
-      document.getElementById("cfgSeloBigN").value = state.config.seloBigN || "⚡ MAIS PEDIDA • BIG N";
+      document.getElementById("cfgSeloBigN").value = state.config.seloBigN || "MAIS PEDIDA • BIG N";
       document.getElementById("cfgFotoBigNUrl").value = state.config.fotoBigN && !state.config.fotoBigN.startsWith("data:") ? state.config.fotoBigN : "";
       document.getElementById("cfgCor").value = state.config.corPrimaria;
       document.getElementById("cfgSenha").value = state.config.senhaAdmin;
       document.getElementById("cfgFirebaseUrl").value = state.config.firebaseUrl || FIREBASE_DB_URL_PADRAO;
-      document.getElementById("cfgBannerTitulo").value = formatarTituloComFoguinho(state.config.bannerTitulo);
+      document.getElementById("cfgBannerTitulo").value = formatarTituloLimpo(state.config.bannerTitulo);
       document.getElementById("cfgBannerDesc").value = state.config.bannerDescricao;
     }
 
@@ -1983,7 +2111,7 @@ Total: R$ ${totalFormatado}`;
       state.config.lojaAberta = document.getElementById("cfgLojaAberta").value === "true";
       state.config.whatsapp = higienizarWhatsApp(document.getElementById("cfgWhatsapp").value);
       state.config.chavePix = document.getElementById("cfgPix").value.trim();
-      state.config.taxaEntrega = parsePrecoNumero(document.getElementById("cfgTaxa").value) || 0;
+      state.config.taxaEntrega = "A combinar";
 
       const precoBigNInput = document.getElementById("cfgPrecoBigN").value.trim();
       const precoBigNNum = parsePrecoNumero(precoBigNInput);
@@ -1993,17 +2121,17 @@ Total: R$ ${totalFormatado}`;
         state.config.precoBigN = precoBigNNum;
       }
 
-      const prodBigN = state.produtos.find((p) => p.id === 101 || /^BIG\s*N$/i.test(p.nome));
+      const prodBigN = state.produtos.find((p) => Number(p.id) === 101 || /^BIG\s*N$/i.test(p.nome));
       if (prodBigN) {
         prodBigN.preco = state.config.precoBigN !== "" ? Number(state.config.precoBigN) : 0;
         if (state.config.fotoBigN) prodBigN.foto = state.config.fotoBigN;
       }
 
-      state.config.seloBigN = document.getElementById("cfgSeloBigN").value.trim() || "⚡ MAIS PEDIDA • BIG N";
+      state.config.seloBigN = document.getElementById("cfgSeloBigN").value.trim() || "MAIS PEDIDA • BIG N";
       state.config.corPrimaria = document.getElementById("cfgCor").value || "#f97316";
       state.config.senhaAdmin = document.getElementById("cfgSenha").value.trim() || "071420";
       state.config.firebaseUrl = document.getElementById("cfgFirebaseUrl").value.trim().replace(/\/+$/, "") || FIREBASE_DB_URL_PADRAO;
-      state.config.bannerTitulo = formatarTituloComFoguinho(document.getElementById("cfgBannerTitulo").value);
+      state.config.bannerTitulo = formatarTituloLimpo(document.getElementById("cfgBannerTitulo").value);
       state.config.bannerDescricao = document.getElementById("cfgBannerDesc").value.trim();
       salvarEstado();
       iniciarEscutaTempoRealNuvem();
