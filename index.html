@@ -183,6 +183,11 @@
       color: #ecfdf5;
       box-shadow: 0 8px 20px -10px rgba(34, 197, 94, 0.55);
     }
+    .icone-pix-bonito {
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.26), rgba(16, 185, 129, 0.16));
+      border: 1px solid rgba(94, 234, 212, 0.5);
+      box-shadow: 0 0 16px rgba(45, 212, 191, 0.25);
+    }
 
     .btn-cidade {
       border-radius: 0.85rem;
@@ -219,7 +224,7 @@
           </div>
           <h1 id="nomeLojaHeader" class="font-black text-xl tracking-tight text-white drop-shadow">Batataria Dois Irmãos</h1>
           <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-black/30 text-amber-200 border border-amber-300/30">
-            Crocantes na hora • Delivery
+            Crocantes na hora • Delivery & Retirada
           </span>
           <div id="faixaPalavrasBox" class="faixa-palavras-wrap mt-0.5">
             <div id="faixaPalavrasTexto" class="faixa-palavras-pista cor-amarelo">
@@ -374,78 +379,111 @@
       <div id="itensCarrinhoLista" class="space-y-2"></div>
 
       <form id="formPedido" onsubmit="aoEnviarPedidoForm(event)" class="space-y-3">
-        <p class="text-xs font-bold uppercase text-amber-400">Dados do cliente e endereço</p>
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold uppercase text-amber-300">Como você quer receber?</label>
+          <input id="tipoEntregaPedido" type="hidden" value="entrega" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btnModoEntrega" onclick="selecionarTipoEntrega('entrega')" class="btn-cidade ativo py-2.5 px-3 text-xs font-extrabold cursor-pointer">
+              Receber em casa
+            </button>
+            <button type="button" id="btnModoRetirada" onclick="selecionarTipoEntrega('retirada')" class="btn-cidade py-2.5 px-3 text-xs font-extrabold cursor-pointer">
+              Retirar na loja
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs font-bold uppercase text-amber-400">Dados do cliente</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input id="cliNome" type="text" required placeholder="Nome completo" class="campo-preto rounded-xl px-3 py-2 text-sm" />
           <input id="cliTelefone" type="tel" required placeholder="WhatsApp (ex: 87 99999-9999)" class="campo-preto rounded-xl px-3 py-2 text-sm" />
         </div>
 
-        <div class="space-y-1.5">
-          <label class="block text-xs font-bold uppercase text-amber-300">Em qual cidade você mora?</label>
-          <input id="cliCidade" type="hidden" value="Petrolina" />
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="btnCidadePetrolina" onclick="selecionarCidadeCliente('Petrolina')" class="btn-cidade ativo py-2.5 px-3 text-xs font-extrabold cursor-pointer">
-              Petrolina
-            </button>
-            <button type="button" id="btnCidadeJuazeiro" onclick="selecionarCidadeCliente('Juazeiro')" class="btn-cidade py-2.5 px-3 text-xs font-extrabold cursor-pointer">
-              Juazeiro
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div>
-            <label class="block text-[11px] font-bold text-amber-300/90 mb-1">CEP</label>
-            <div class="flex gap-1.5">
-              <input
-                id="cliCep"
-                type="text"
-                maxlength="9"
-                oninput="aoDigitarCepCliente()"
-                onblur="calcularFretePorCepCliente()"
-                placeholder="00000-000"
-                class="campo-preto w-full rounded-xl px-3 py-2 text-sm"
-              />
-              <button
-                type="button"
-                onclick="calcularFretePorCepCliente()"
-                class="bg-[#1f1916] hover:bg-[#2a221e] text-amber-300 border border-orange-500/30 px-2.5 py-2 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer"
-                title="Calcular distância em KM"
-              >
-                KM
+        <div id="blocoEnderecoEntrega" class="space-y-2.5">
+          <p class="text-xs font-bold uppercase text-amber-400">Endereço de entrega</p>
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold uppercase text-amber-300">Em qual cidade você mora?</label>
+            <input id="cliCidade" type="hidden" value="Petrolina" />
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btnCidadePetrolina" onclick="selecionarCidadeCliente('Petrolina')" class="btn-cidade ativo py-2.5 px-3 text-xs font-extrabold cursor-pointer">
+                Petrolina
+              </button>
+              <button type="button" id="btnCidadeJuazeiro" onclick="selecionarCidadeCliente('Juazeiro')" class="btn-cidade py-2.5 px-3 text-xs font-extrabold cursor-pointer">
+                Juazeiro
               </button>
             </div>
           </div>
-          <div class="sm:col-span-2 flex items-end">
-            <p id="statusCalculoFrete" class="text-[11px] text-amber-200/80 bg-[#1b1512] border border-orange-500/20 rounded-xl px-3 py-2 w-full">
-              Digite o CEP para preencher a rua e calcular os KM até seu endereço.
-            </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-amber-300/90 mb-1">CEP</label>
+              <div class="flex gap-1.5">
+                <input
+                  id="cliCep"
+                  type="text"
+                  maxlength="9"
+                  oninput="aoDigitarCepCliente()"
+                  onblur="calcularFretePorCepCliente()"
+                  placeholder="00000-000"
+                  class="campo-preto w-full rounded-xl px-3 py-2 text-sm"
+                />
+                <button
+                  type="button"
+                  onclick="calcularFretePorCepCliente()"
+                  class="bg-[#1f1916] hover:bg-[#2a221e] text-amber-300 border border-orange-500/30 px-2.5 py-2 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer"
+                  title="Calcular distância em KM"
+                >
+                  KM
+                </button>
+              </div>
+            </div>
+            <div class="sm:col-span-2 flex items-end">
+              <p id="statusCalculoFrete" class="text-[11px] text-amber-200/80 bg-[#1b1512] border border-orange-500/20 rounded-xl px-3 py-2 w-full">
+                Digite o CEP para preencher a rua e calcular os KM até seu endereço.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <input id="cliEndereco" type="text" required onblur="recalcularSeEnderecoAlterado()" placeholder="Rua / Avenida" class="campo-preto col-span-2 rounded-xl px-3 py-2 text-sm" />
+            <input id="cliNumero" type="text" required placeholder="Número" class="campo-preto rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="cliBairro" type="text" required onblur="recalcularSeEnderecoAlterado()" placeholder="Bairro" class="campo-preto rounded-xl px-3 py-2 text-sm" />
+            <input id="cliReferencia" type="text" placeholder="Ponto de referência" class="campo-preto rounded-xl px-3 py-2 text-sm" />
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2.5">
-          <input id="cliEndereco" type="text" required onblur="recalcularSeEnderecoAlterado()" placeholder="Rua / Avenida" class="campo-preto col-span-2 rounded-xl px-3 py-2 text-sm" />
-          <input id="cliNumero" type="text" required placeholder="Número" class="campo-preto rounded-xl px-3 py-2 text-sm" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <input id="cliBairro" type="text" required onblur="recalcularSeEnderecoAlterado()" placeholder="Bairro" class="campo-preto rounded-xl px-3 py-2 text-sm" />
-          <input id="cliReferencia" type="text" placeholder="Ponto de referência" class="campo-preto rounded-xl px-3 py-2 text-sm" />
+        <div id="blocoRetiradaLoja" class="hidden bg-[#1b1512] border border-emerald-500/35 rounded-2xl p-3 space-y-1 text-xs">
+          <p class="font-extrabold text-emerald-400">Retirada no balcão da loja (Frete grátis)</p>
+          <p id="infoRetiradaLojaEndereco" class="text-amber-100/90"></p>
         </div>
 
         <p class="text-xs font-bold uppercase text-amber-400 pt-1">Forma de pagamento</p>
         <input id="pagMetodo" type="hidden" value="PIX" />
         <div class="grid grid-cols-3 gap-2">
           <button type="button" id="btnPagPIX" onclick="selecionarMetodoPagamento('PIX')" class="card-pagamento ativo p-3 text-center flex flex-col items-center justify-center gap-1.5 cursor-pointer">
-            <span class="w-8 h-8 rounded-xl bg-teal-500/15 border border-teal-400/35 flex items-center justify-center text-teal-300">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12.71 2.29a1 1 0 0 0-1.42 0l-4.24 4.24a3.5 3.5 0 0 0 0 4.95l1.41 1.41 2.83-2.83a1 1 0 0 1 1.42 0l2.83 2.83 1.41-1.41a3.5 3.5 0 0 0 0-4.95l-4.24-4.24Zm0 19.42a1 1 0 0 1-1.42 0l-4.24-4.24a3.5 3.5 0 0 1 0-4.95l1.41-1.41 2.83 2.83a1 1 0 0 0 1.42 0l2.83-2.83 1.41 1.41a3.5 3.5 0 0 1 0 4.95l-4.24 4.24ZM4.93 10.59 3.51 12l1.42 1.41a1.5 1.5 0 0 0 2.12 0l1.41-1.41-1.41-1.41a1.5 1.5 0 0 0-2.12 0Zm14.14 0a1.5 1.5 0 0 0-2.12 0L15.54 12l1.41 1.41a1.5 1.5 0 0 0 2.12 0L20.49 12l-1.42-1.41Z"/>
+            <span class="w-9 h-9 rounded-xl icone-pix-bonito flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="pixGradTop" x1="4" y1="3" x2="20" y2="12" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#5eead4"/>
+                    <stop offset="100%" stop-color="#14b8a6"/>
+                  </linearGradient>
+                  <linearGradient id="pixGradBot" x1="4" y1="12" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#34d399"/>
+                    <stop offset="100%" stop-color="#059669"/>
+                  </linearGradient>
+                </defs>
+                <path d="M11.1 3.6 6.4 8.3a2.2 2.2 0 0 0 0 3.1l1.2 1.2 1.8-1.8a2.1 2.1 0 0 1 3 0l1.8 1.8 1.2-1.2a2.2 2.2 0 0 0 0-3.1l-4.7-4.7a1.25 1.25 0 0 0-1.8 0Z" fill="url(#pixGradTop)"/>
+                <path d="M11.1 20.4 6.4 15.7a2.2 2.2 0 0 1 0-3.1l1.2-1.2 1.8 1.8a2.1 2.1 0 0 0 3 0l1.8-1.8 1.2 1.2a2.2 2.2 0 0 1 0 3.1l-4.7 4.7a1.25 1.25 0 0 1-1.8 0Z" fill="url(#pixGradBot)"/>
+                <path d="M3.6 10.9 2.4 12l1.2 1.1c.2.2.5.2.7 0l1.1-1.1-1.1-1.1c-.2-.2-.5-.2-.7 0Zm16.8 0-1.1 1.1 1.1 1.1c.2.2.5.2.7 0l1.2-1.1-1.2-1.1c-.2-.2-.5-.2-.7 0Z" fill="#ccfbf1"/>
               </svg>
             </span>
-            <span class="text-xs font-extrabold">PIX</span>
-            <span class="text-[10px] opacity-80">Transferência</span>
+            <span class="text-xs font-extrabold tracking-wide">PIX</span>
+            <span class="text-[10px] text-teal-200/85">Instantâneo</span>
           </button>
           <button type="button" id="btnPagCartao" onclick="selecionarMetodoPagamento('Cartão na entrega')" class="card-pagamento p-3 text-center flex flex-col items-center justify-center gap-1.5 cursor-pointer">
-            <span class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-amber-300">
+            <span class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-amber-300">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="2" y="5" width="20" height="14" rx="2.5"></rect>
                 <line x1="2" y1="10" x2="22" y2="10"></line>
@@ -453,10 +491,10 @@
               </svg>
             </span>
             <span class="text-xs font-extrabold">Cartão</span>
-            <span class="text-[10px] opacity-80">Na entrega</span>
+            <span id="subLabelCartao" class="text-[10px] opacity-80">Na entrega</span>
           </button>
           <button type="button" id="btnPagDinheiro" onclick="selecionarMetodoPagamento('Dinheiro')" class="card-pagamento p-3 text-center flex flex-col items-center justify-center gap-1.5 cursor-pointer">
-            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center text-emerald-300">
+            <span class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center text-emerald-300">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="2" y="6" width="20" height="12" rx="2"></rect>
                 <circle cx="12" cy="12" r="2.5"></circle>
@@ -464,7 +502,7 @@
               </svg>
             </span>
             <span class="text-xs font-extrabold">Dinheiro</span>
-            <span class="text-[10px] opacity-80">Na entrega</span>
+            <span id="subLabelDinheiro" class="text-[10px] opacity-80">Na entrega</span>
           </button>
         </div>
 
@@ -628,15 +666,15 @@
           </div>
 
           <div class="bg-[#1b1512] border border-amber-300/30 rounded-2xl p-3 space-y-2.5">
-            <p class="font-bold text-amber-300 uppercase tracking-wider">CEP da empresa (ponto de partida)</p>
+            <p class="font-bold text-amber-300 uppercase tracking-wider">CEP da empresa (ponto de partida e retirada)</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-amber-200/75 mb-1">CEP da empresa</label>
+                <label class="block text-amber-200/75 mb-1">CEP da loja</label>
                 <input id="cfgCepEmpresa" type="text" maxlength="9" placeholder="56316-000" class="campo-preto w-full rounded-xl px-3 py-2" />
               </div>
               <div>
-                <label class="block text-amber-200/75 mb-1">Tabela de KM ativa</label>
-                <input type="text" value="0–1 km = R$ 6 • até 27 km = R$ 43 • +27 km = +R$ 2/km" readonly class="campo-preto w-full rounded-xl px-3 py-2 opacity-75 cursor-not-allowed" />
+                <label class="block text-amber-200/75 mb-1">Endereço para retirada na loja</label>
+                <input id="cfgEnderecoRetirada" type="text" placeholder="Ex: Rua Principal, 123 - João de Deus, Petrolina" class="campo-preto w-full rounded-xl px-3 py-2" />
               </div>
             </div>
           </div>
@@ -922,6 +960,7 @@
         chavePix: "87991927187",
         taxaEntrega: "A combinar",
         cepEmpresa: "56316-000",
+        enderecoRetirada: "",
         corPrimaria: "#f97316",
         senhaAdmin: "071420",
         bannerTitulo: "Batata Big N",
@@ -1117,6 +1156,41 @@
     let freteCalculadoAtual = null;
     const cacheGeo = {};
 
+    // ==================== ENTREGA X RETIRADA ====================
+    function obterTipoEntregaAtual() {
+      return document.getElementById("tipoEntregaPedido")?.value === "retirada" ? "retirada" : "entrega";
+    }
+
+    function obterTextoEnderecoLoja() {
+      const end = String(state.config?.enderecoRetirada || "").trim();
+      const cep = formatarCep(state.config?.cepEmpresa || "56316-000");
+      if (end && cep) return `${end} • CEP ${cep}`;
+      if (end) return end;
+      return `CEP ${cep || "56316-000"}`;
+    }
+
+    function selecionarTipoEntrega(modo) {
+      const ehRetirada = modo === "retirada";
+      document.getElementById("tipoEntregaPedido").value = ehRetirada ? "retirada" : "entrega";
+      document.getElementById("btnModoEntrega").classList.toggle("ativo", !ehRetirada);
+      document.getElementById("btnModoRetirada").classList.toggle("ativo", ehRetirada);
+
+      document.getElementById("blocoEnderecoEntrega").classList.toggle("hidden", ehRetirada);
+      document.getElementById("blocoRetiradaLoja").classList.toggle("hidden", !ehRetirada);
+      document.getElementById("infoRetiradaLojaEndereco").textContent = `Local: ${obterTextoEnderecoLoja()}`;
+
+      document.getElementById("cliEndereco").required = !ehRetirada;
+      document.getElementById("cliNumero").required = !ehRetirada;
+      document.getElementById("cliBairro").required = !ehRetirada;
+
+      const sufixoPag = ehRetirada ? "Na retirada" : "Na entrega";
+      document.getElementById("subLabelCartao").textContent = sufixoPag;
+      document.getElementById("subLabelDinheiro").textContent = sufixoPag;
+
+      atualizarBarraCarrinho();
+      atualizarResumoCheckout();
+    }
+
     // ==================== CÁLCULO DE CEP E TABELA POR KM ====================
     function calcularDistanciaRotaKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
@@ -1132,10 +1206,6 @@
       return Math.round(kmEstimado * 10) / 10;
     }
 
-    // Tabela exata enviada por Vitor:
-    // 0 a 1,0 km = R$ 6,00 ... 9,1 a 9,9 km = R$ 15,00; 10 km = R$ 16,00; 11 km = R$ 17,00
-    // 15 km = R$ 25,00; 16 km = R$ 26,50 ... 27 km = R$ 43,00 (+R$ 1,50/km entre 15 e 27 km)
-    // Acima de 27 km: R$ 43,00 + R$ 2,00 por km
     function calcularValorFretePorKm(kmBruto) {
       const km = Math.max(0, Number(kmBruto) || 0);
 
@@ -1239,6 +1309,7 @@
     }
 
     async function calcularFretePorCepCliente() {
+      if (obterTipoEntregaAtual() === "retirada") return;
       const inputCep = document.getElementById("cliCep");
       const statusEl = document.getElementById("statusCalculoFrete");
       const cepFormatado = formatarCep(inputCep.value);
@@ -1309,6 +1380,7 @@
     }
 
     async function recalcularSeEnderecoAlterado() {
+      if (obterTipoEntregaAtual() === "retirada") return;
       const rua = document.getElementById("cliEndereco").value.trim();
       const bairro = document.getElementById("cliBairro").value.trim();
       const cidade = document.getElementById("cliCidade").value || "Petrolina";
@@ -1338,18 +1410,28 @@
     }
 
     function obterFreteCheckoutAtual() {
+      if (obterTipoEntregaAtual() === "retirada") {
+        return {
+          km: null,
+          valor: 0,
+          calculado: false,
+          retirada: true
+        };
+      }
       const cepDigitado = formatarCep(document.getElementById("cliCep")?.value || "");
       if (freteCalculadoAtual && freteCalculadoAtual.cep === cepDigitado && Number.isFinite(freteCalculadoAtual.valor)) {
         return {
           km: freteCalculadoAtual.km,
           valor: Number(freteCalculadoAtual.valor),
-          calculado: true
+          calculado: true,
+          retirada: false
         };
       }
       return {
         km: null,
         valor: 6.00,
-        calculado: false
+        calculado: false,
+        retirada: false
       };
     }
 
@@ -1359,11 +1441,17 @@
       const totalGeral = sub + freteInfo.valor;
 
       document.getElementById("resSubtotal").textContent = formatarMoeda(sub);
-      document.getElementById("resTaxaLabel").textContent = freteInfo.calculado
-        ? `Taxa de entrega (${freteInfo.km.toFixed(1).replace(".", ",")} km)`
-        : "Taxa de entrega (0–1,0 km)";
-      document.getElementById("resTaxa").textContent = formatarMoeda(freteInfo.valor);
+      if (freteInfo.retirada) {
+        document.getElementById("resTaxaLabel").textContent = "Retirada na loja";
+        document.getElementById("resTaxa").textContent = "Grátis (R$ 0,00)";
+      } else {
+        document.getElementById("resTaxaLabel").textContent = freteInfo.calculado
+          ? `Taxa de entrega (${freteInfo.km.toFixed(1).replace(".", ",")} km)`
+          : "Taxa de entrega (0–1,0 km)";
+        document.getElementById("resTaxa").textContent = formatarMoeda(freteInfo.valor);
+      }
       document.getElementById("resTotal").textContent = formatarMoeda(totalGeral);
+      atualizarBarraCarrinho();
       calcularTrocoPreview();
     }
 
@@ -1680,6 +1768,8 @@
       fotoBigN.src = state.config.fotoBigN || FOTO_BIG_N_PADRAO;
 
       document.getElementById("chavePixExibida").textContent = state.config.chavePix;
+      const infoRetirada = document.getElementById("infoRetiradaLojaEndereco");
+      if (infoRetirada) infoRetirada.textContent = `Local: ${obterTextoEnderecoLoja()}`;
       atualizarResumoCheckout();
     }
 
@@ -1994,7 +2084,7 @@
       if (Number.isFinite(valorDado) && valorDado > totalComFrete) {
         el.textContent = `Troco a levar: ${formatarMoeda(valorDado - totalComFrete)}`;
       } else {
-        el.textContent = `Total com entrega: ${formatarMoeda(totalComFrete)}`;
+        el.textContent = `Total do pedido: ${formatarMoeda(totalComFrete)}`;
       }
     }
 
@@ -2019,9 +2109,12 @@
       }
       if (carrinho.length === 0) return;
 
+      const ehRetirada = obterTipoEntregaAtual() === "retirada";
       const cliente = document.getElementById("cliNome").value.trim();
       const telefone = document.getElementById("cliTelefone").value.trim();
-      const cidade = document.getElementById("cliCidade").value === "Juazeiro" ? "Juazeiro" : "Petrolina";
+      const cidade = ehRetirada
+        ? "Retirada na loja"
+        : (document.getElementById("cliCidade").value === "Juazeiro" ? "Juazeiro" : "Petrolina");
       const cep = formatarCep(document.getElementById("cliCep").value);
       const enderecoRua = document.getElementById("cliEndereco").value.trim();
       const numeroCasa = document.getElementById("cliNumero").value.trim();
@@ -2036,6 +2129,7 @@
       const freteFormatado = freteInfo.valor.toFixed(2);
       const totalFormatado = totalNum.toFixed(2);
 
+      const sufixoLocalPag = ehRetirada ? "NA RETIRADA" : "NA ENTREGA";
       let statusPagamentoLinha = "";
       let pagamentoDescricao = "";
       if (metodoPag === "PIX") {
@@ -2047,24 +2141,27 @@
           pagamentoDescricao = "PIX (Enviar comprovante na conversa)";
         }
       } else if (metodoPag === "Cartão na entrega") {
-        statusPagamentoLinha = "[PAGAMENTO NA ENTREGA - CARTAO]";
-        pagamentoDescricao = "Cartão na entrega";
+        statusPagamentoLinha = `[PAGAMENTO ${sufixoLocalPag} - CARTAO]`;
+        pagamentoDescricao = ehRetirada ? "Cartão na retirada" : "Cartão na entrega";
       } else {
         const precisaTroco = document.getElementById("precisaTroco").checked;
         const trocoPara = parsePrecoNumero(document.getElementById("valorTrocoPara").value);
         if (precisaTroco && Number.isFinite(trocoPara) && trocoPara > 0) {
-          statusPagamentoLinha = `[PAGAMENTO NA ENTREGA - DINHEIRO] Troco para R$ ${trocoPara.toFixed(2)}`;
+          statusPagamentoLinha = `[PAGAMENTO ${sufixoLocalPag} - DINHEIRO] Troco para R$ ${trocoPara.toFixed(2)}`;
           pagamentoDescricao = `Dinheiro (Troco para R$ ${trocoPara.toFixed(2)})`;
         } else {
-          statusPagamentoLinha = "[PAGAMENTO NA ENTREGA - DINHEIRO] Sem troco";
+          statusPagamentoLinha = `[PAGAMENTO ${sufixoLocalPag} - DINHEIRO] Sem troco`;
           pagamentoDescricao = "Dinheiro (Sem troco)";
         }
       }
 
-      const enderecoCompleto = `${enderecoRua}, nº ${numeroCasa} - ${bairro}${cep ? ` • CEP ${cep}` : ""}${referencia ? ` (Ref: ${referencia})` : ""}`;
+      const enderecoCompleto = ehRetirada
+        ? `Retirar na loja (${obterTextoEnderecoLoja()})`
+        : `${enderecoRua}, nº ${numeroCasa} - ${bairro}${cep ? ` • CEP ${cep}` : ""}${referencia ? ` (Ref: ${referencia})` : ""}`;
       const produtosTexto = formatarResumoProdutosTexto(carrinho);
       const numeroPedido = obterProximoNumeroPedido();
-      const linhaDistancia = freteInfo.calculado
+      const linhaModalidade = `Modalidade: ${ehRetirada ? "Retirar na loja" : "Receber em casa"}\n`;
+      const linhaDistancia = !ehRetirada && freteInfo.calculado
         ? `Distancia: ${freteInfo.km.toFixed(1).replace(".", ",")} km\n`
         : "";
 
@@ -2072,7 +2169,7 @@
 ----------------------------
 Cliente: ${cliente}
 Telefone: ${telefone}
-Cidade: ${cidade}
+${linhaModalidade}Cidade: ${cidade}
 Endereco: ${enderecoCompleto}
 ${linhaDistancia}----------------------------
 ITENS DO PEDIDO:
@@ -2487,6 +2584,7 @@ Total geral: R$ ${totalFormatado}`;
       document.getElementById("cfgFaixaCor").value = state.config.faixaCor === "verde" ? "verde" : "amarelo";
       document.getElementById("cfgFaixaTexto").value = state.config.faixaTexto || "BIG N • BIG JOVEM • BIG FOME • BIG GG";
       document.getElementById("cfgCepEmpresa").value = formatarCep(state.config.cepEmpresa || "56316-000");
+      document.getElementById("cfgEnderecoRetirada").value = state.config.enderecoRetirada || "";
       document.getElementById("cfgNomeLoja").value = state.config.nomeLoja;
       document.getElementById("cfgLojaAberta").value = state.config.lojaAberta !== false ? "true" : "false";
       document.getElementById("cfgLogoUrl").value = state.config.logoUrl && !state.config.logoUrl.startsWith("data:") ? state.config.logoUrl : "";
@@ -2521,6 +2619,7 @@ Total geral: R$ ${totalFormatado}`;
       state.config.faixaCor = document.getElementById("cfgFaixaCor").value === "verde" ? "verde" : "amarelo";
       state.config.faixaTexto = document.getElementById("cfgFaixaTexto").value.trim() || "BIG N • BIG JOVEM • BIG FOME • BIG GG";
       state.config.cepEmpresa = formatarCep(document.getElementById("cfgCepEmpresa").value) || "56316-000";
+      state.config.enderecoRetirada = document.getElementById("cfgEnderecoRetirada").value.trim();
 
       state.config.nomeLoja = document.getElementById("cfgNomeLoja").value.trim() || "Batataria Dois Irmãos";
       state.config.lojaAberta = document.getElementById("cfgLojaAberta").value === "true";
